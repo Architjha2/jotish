@@ -1,0 +1,81 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+# Sample Employee Data
+data = {
+    "EmployeeID":[1,2,3,4,5,6,7,8],
+    "Name":["John","Sara","Alex","Priya","Rahul","Emma","Amit","Lisa"],
+    "Department":["IT","HR","Finance","IT","Marketing","HR","Finance","IT"],
+    "Salary":[70000,60000,65000,72000,68000,59000,64000,71000],
+    "Performance":[4,3,5,4,3,4,5,4]
+}
+
+df = pd.DataFrame(data)
+
+st.set_page_config(page_title="Employee Insights Dashboard")
+
+# Sidebar Navigation
+page = st.sidebar.selectbox(
+    "Select Screen",
+    ["Overview","Employee List","Performance Insights","Employee Detail"]
+)
+
+# Screen 1: Overview
+if page == "Overview":
+    st.title("Employee Overview")
+
+    total_emp = len(df)
+    avg_salary = df["Salary"].mean()
+    avg_perf = df["Performance"].mean()
+
+    col1,col2,col3 = st.columns(3)
+    col1.metric("Total Employees", total_emp)
+    col2.metric("Average Salary", f"${avg_salary:.0f}")
+    col3.metric("Average Performance", round(avg_perf,2))
+
+    fig = px.pie(df, names="Department", title="Employees by Department")
+    st.plotly_chart(fig)
+
+# Screen 2: Employee List
+elif page == "Employee List":
+    st.title("Employee List")
+
+    dept = st.selectbox("Filter by Department",
+                        ["All"] + list(df["Department"].unique()))
+
+    if dept != "All":
+        filtered = df[df["Department"]==dept]
+    else:
+        filtered = df
+
+    st.dataframe(filtered)
+
+# Screen 3: Performance Insights
+elif page == "Performance Insights":
+    st.title("Performance Insights")
+
+    fig = px.bar(df,
+                 x="Name",
+                 y="Performance",
+                 color="Department",
+                 title="Employee Performance Scores")
+
+    st.plotly_chart(fig)
+
+# Screen 4: Employee Detail
+elif page == "Employee Detail":
+    st.title("Employee Detail")
+
+    emp = st.selectbox("Select Employee", df["Name"])
+
+    emp_data = df[df["Name"]==emp]
+
+    st.write(emp_data)
+
+    fig = px.bar(emp_data,
+                 x="Name",
+                 y="Salary",
+                 title="Salary Information")
+
+    st.plotly_chart(fig)
